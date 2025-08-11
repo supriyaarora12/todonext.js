@@ -1,38 +1,39 @@
 "use client";
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface TodoFormProps {
-  onAdd: (text: string) => void;
+  onAddTodo: (todo: string) => void;
+  editTodo?: string;
 }
 
-export default function TodoForm({ onAdd }: TodoFormProps) {
-  const [task, setTask] = useState("");
+export default function TodoForm({ onAddTodo, editTodo }: TodoFormProps) {
+  const [input, setInput] = useState("");
+
+  useEffect(() => {
+    setInput(editTodo || "");
+  }, [editTodo]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (task.trim() === "") return;
-    onAdd(task.trim());
-    setTask("");
+    if (!input.trim()) return;
+    onAddTodo(input.trim());
+    setInput("");
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex gap-2 bg-white p-4 rounded-xl shadow-md"
-    >
+    <form onSubmit={handleSubmit} className="flex gap-2 mb-4">
       <input
         type="text"
-        value={task}
-        onChange={(e) => setTask(e.target.value)}
-        placeholder="Enter a task..."
-        className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder="Enter todo..."
+        className="flex-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
       />
       <button
         type="submit"
-        className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+        className="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition"
       >
-        Add
+        {editTodo ? "Update" : "Add"}
       </button>
     </form>
   );
